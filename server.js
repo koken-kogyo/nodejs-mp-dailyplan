@@ -12,7 +12,7 @@ const pgHandler = require("./handlers/postgresql.js");
 const oracleODBCHandler = require("./handlers/oracle-odbc.js");
 
 const userid = "";
-const { login, login2, csvread, loginCheck, csvwrite, sendMail } = require("./handlers/server.js");
+const { login, csvread, loginCheck, csvwrite, sendMail } = require("./handlers/server.js");
 // log4jsロガー設定
 const log4js = require("log4js");
 log4js.configure(log4jsConfig);
@@ -33,8 +33,17 @@ app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 
 // ミドルウエアの設定
-app.use(cookie());
-app.use(session({ secret: "YOUR SECRET SALT", resave: true, saveUninitialized: true }));
+app.use(session({
+    secret: "YOUR SECRET SALT",
+    resave: false,                   // 変更のないセッションを再保存しない
+    saveUninitialized: false,        // 初期化されていないセッションを保存しない
+    rolling: true,                   // アクセスするたびにCookieの期限を更新
+    cookie: {
+        maxAge: 24 * 60 * 60 * 1000, // 24時間
+        httpOnly: true,              // JSから触れない（セキュリティ向上）
+        secure: true                 // HTTPSなら true に
+    }
+}));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use("/static", express.static("./public"));
@@ -44,11 +53,6 @@ app.use(favicon(`${__dirname}/public/images/favicon.ico`));
 app.get( "/login", (req, res) => res.render("login", {err: "", userid}));
 app.post("/login", (req, res) => login(req, res));
 app.get("/logout", (req, res) => req.session.destroy(() => res.redirect("/mp")));
-app.get("/direct/:userid/:password/:nextaddr/", (req, res) => login2(req, res));
-app.get("/directerror/:userid", (req, res) => {
-    const userid = req.params.userid;
-    res.render("login.ejs", {err: "自動ログイン設定を確認してください", userid})
-});
 
 // ******************************* ハンドラー *********************************
 // Top Page

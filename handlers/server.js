@@ -57,31 +57,6 @@ const login = async (req, res, next) => {
 };
 exports.login = login;
 
-// ログイン２
-const login2 = async (req, res, next) => {
-    try {
-        const userid = req.params.userid;
-        const password = req.params.password;
-        const userinfo = await mysqlHandler.getM0010(userid.toUpperCase());
-        if (userinfo.length == 0) {
-            console.log("userid faild:" + userid);
-            res.redirect("/directerror/" + userid);
-        } else {
-            if (userinfo[0].PASSWD == password.toUpperCase()) {
-                req.session.userid = userid;
-                req.session.jpname = userinfo[0].TANNM;
-                res.redirect("/" + req.params.nextaddr + "/");
-            } else {
-                console.log("password faild");
-                res.redirect("/directerror/" + userid);
-            }
-        }
-    } catch (err) {
-        res.redirect("/" + req.params.nextaddr);
-    }
-};
-exports.login2 = login2;
-
 // ログインチェック
 exports.loginCheck = (req, res) => {
     if (!req.session.userid) {
