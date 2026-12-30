@@ -221,11 +221,11 @@ async function orderEntry() {
                 }
             }
         });
-        // 表面上の仕掛り在庫更新（DOM）
-        const endcol = tblobj.rows[row].cells.length - 1;
-        let zaiqty = Number(tblobj.rows[row].cells[endcol - 3].innerText??0);
-        tblobj.rows[row].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + (zaiqty + jiqty) + "</a>" ;
-        tblobj.rows[row].cells[endcol - 3].style.cursor = "pointer";
+        // 表面上の仕掛り在庫更新（DOM）(2026年で廃止)
+        // const endcol = tblobj.rows[row].cells.length - 1;
+        // let zaiqty = Number(tblobj.rows[row].cells[endcol - 3].innerText??0);
+        // tblobj.rows[row].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + (zaiqty + jiqty) + "</a>" ;
+        // tblobj.rows[row].cells[endcol - 3].style.cursor = "pointer";
         // ポップアップを消して終了
         popWin.style.display = "none";
     } catch (err) {
@@ -323,11 +323,11 @@ async function orderModify() {
                 }
             }
         });
-        // 表面上の仕掛り在庫更新（DOM）
-        const endcol = tblobj.rows[row].cells.length - 1;
-        let zaiqty = Number(tblobj.rows[row].cells[endcol - 3].innerText??0);
-        tblobj.rows[row].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + (zaiqty + jiqty) + "</a>" ;
-        tblobj.rows[row].cells[endcol - 3].style.cursor = "pointer";
+        // 表面上の仕掛り在庫更新（DOM）(2026年で廃止)
+        // const endcol = tblobj.rows[row].cells.length - 1;
+        // let zaiqty = Number(tblobj.rows[row].cells[endcol - 3].innerText??0);
+        // tblobj.rows[row].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + (zaiqty + jiqty) + "</a>" ;
+        // tblobj.rows[row].cells[endcol - 3].style.cursor = "pointer";
         // ポップアップを消して終了
         popWin.style.display = "none";
     } catch (err) {

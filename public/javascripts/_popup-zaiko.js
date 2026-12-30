@@ -38,7 +38,7 @@ function zaiqtyPopup(tblno, row) {
     const endcol = tblobj.rows[1].cells.length - 1;
     // 仕掛り在庫情報を変換
     let zaiqty = 0;
-    let zaiqtystr = tblobj.rows[row].cells[endcol - 3].innerText;
+    let zaiqtystr = tblobj.rows[row].cells[endcol - 3].innerText.replace(',', '');
     if (!isNaN(zaiqtystr) && zaiqtystr.trim() !== "") {
         zaiqty = Number(zaiqtystr);
     } else if (zaiqtystr.includes("自:")) {
@@ -46,7 +46,7 @@ function zaiqtyPopup(tblno, row) {
     }
     // ポップアップウィンドウに値をセット
     document.getElementById("popHMCD").innerText = hmcd;
-    document.getElementById("popZAIQTY").innerText = zaiqty;
+    document.getElementById("popZAIQTY").innerText = zaiqty.toLocaleString('ja-JP');
     document.getElementById("popMCCD").value = mccd;
     document.getElementById("popTBLNO").value = tblno;
     document.getElementById("popROW").value = row;
@@ -134,7 +134,8 @@ async function zaikoModify() {
         */
         // 訂正在庫数でDOM更新
         const endcol = tblobj.rows[1].cells.length - 1;
-        tblobj.rows[row].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + inputZaiko.value + "</a>" ;
+        tblobj.rows[row].cells[endcol - 3].innerHTML = 
+            `<a href="javascript:zaiqtyPopup(${tblno},${row})" class="td-zai-a">` + zaiqty.toLocaleString('ja-JP') + "</a>" ;
         popWin.style.display = "none";
     } catch (err) {
         alert(err);

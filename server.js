@@ -360,6 +360,10 @@ app.get("/ireporegist/sw/:id/:args", async function (req, res, next) {
 // 2026.09.25 トラブル対応
 // https://pc090n:53030/ireporegist2/CN/10875/RC6A1-64221-2(K):200:200: 帳票定義IDが未登録です．→ 初回品（EMいろいろ登録まだ）
 // https://pc090n:53030/ireporegist2/XW/11014/198121-48830:288:288:
+
+// 2026.12.30 久々のテスト
+// https://192.168.3.197:53030/ireporegist2/sw/11014/RP801-63142-2:72:72:
+
 app.get("/ireporegist2/:mcglabel/:dandori/:args", async function (req, res, next) {
     try {
         const userid = req.session.userid ?? 'DEBUG';
@@ -422,7 +426,7 @@ app.get("/ireporegist2/:mcglabel/:dandori/:args", async function (req, res, next
 
         // IREPOSVの入力帳票IDを検索
         let repid = 0;
-        if (mysqlHandler.host == "NABEV2") {
+        if (mysqlHandler.host == "NABEV2" || mysqlHandler.host == "NABEV3") {
             repid = 15021972;
         } else if (mcglabel == "SW") {
             const viewreport = await pgHandler.getCompleteReportID(defid, trimhmcd, clusterno);

@@ -563,60 +563,60 @@ const getKD8440Plans = async (mcgcd, mccds, ymds) => {
 
         // 仕掛かり在庫のみデータを内示一覧に追加（おまけ５）
         let countAdded = 0;
-        // for await (row of kd8460mccd[0]) {
-        //     let idx = 0;
-        //     // 内示情報を検索
-        //     idx = kd8440[0].findIndex(t => t.HMCD === row.HMCD);
-        //     if (idx < 0) {
-        //         // 手配残データを付与（おまけ１）
-        //         idx = kd8450[0].findIndex(t => t.HMCD === row.HMCD);
-        //         if (idx < 0) {
-        //             row.DA = null;
-        //             row.DAZ = 0;
-        //             row.STSA = null;
-        //         } else {
-        //             row.DA = kd8450[0][idx].ODRQTY;
-        //             row.DAZ = kd8450[0][idx].ZANQTY;
-        //             row.STSA = kd8450[0][idx].ODRSTS;
-        //         }
-        //         row.STORE = 0;
-        //         // IREPO帳票IDを付与（おまけ４）
-        //         idx = km8430[0].findIndex(t => t.HMCD === row.HMCD);
-        //         if (idx < 0) {
-        //             row.DEFID = 0;
-        //             row.CT = 0;
-        //         } else {
-        //             row.DEFID = km8430[0][idx].DEFID ?? 0;
-        //             row.CT = km8430[0][idx].CT ?? 0;
-        //         }
-        //         // 共通部品情報を付与（おまけ６）
-        //         idx = km8435[0].findIndex(s => s.HMCD == row.HMCD);
-        //         row.COMMONPART = (idx < 0) ? "" : "k";
-        //         let tooltip = km8435[0].filter(s => s.HMCD == row.HMCD);
-        //         if (tooltip.length > 0) {
-        //             row.TOOLTIP = "共通部品：\n" + tooltip.map(r => r.HMCDS).join('\n');
-        //         }
-        //         // 通常の内示一覧に仕掛かり在庫のみのデータを追加する
-        //         kd8440[0].push(row);
-        //         countAdded++;
-        //     }
-        // }
+        for await (row of kd8460mccd[0]) {
+            let idx = 0;
+            // 内示情報を検索
+            idx = kd8440[0].findIndex(t => t.HMCD === row.HMCD);
+            if (idx < 0) {
+                // 手配残データを付与（おまけ１）
+                idx = kd8450[0].findIndex(t => t.HMCD === row.HMCD);
+                if (idx < 0) {
+                    row.DA = null;
+                    row.DAZ = 0;
+                    row.STSA = null;
+                } else {
+                    row.DA = kd8450[0][idx].ODRQTY;
+                    row.DAZ = kd8450[0][idx].ZANQTY;
+                    row.STSA = kd8450[0][idx].ODRSTS;
+                }
+                row.STORE = 0;
+                // IREPO帳票IDを付与（おまけ４）
+                idx = km8430[0].findIndex(t => t.HMCD === row.HMCD);
+                if (idx < 0) {
+                    row.DEFID = 0;
+                    row.CT = 0;
+                } else {
+                    row.DEFID = km8430[0][idx].DEFID ?? 0;
+                    row.CT = km8430[0][idx].CT ?? 0;
+                }
+                // 共通部品情報を付与（おまけ６）
+                idx = km8435[0].findIndex(s => s.HMCD == row.HMCD);
+                row.COMMONPART = (idx < 0) ? "" : "k";
+                let tooltip = km8435[0].filter(s => s.HMCD == row.HMCD);
+                if (tooltip.length > 0) {
+                    row.TOOLTIP = "共通部品：\n" + tooltip.map(r => r.HMCDS).join('\n');
+                }
+                // 通常の内示一覧に仕掛かり在庫のみのデータを追加する
+                kd8440[0].push(row);
+                countAdded++;
+            }
+        }
 
         // 仕掛かり在庫の追加があった場合は JSON の並び替えを行う
         // [ order by MATESIZE asc, HMCD asc ] ・・・ desc にしたい場合は 1 と -1 を入れ替えればよい
-        // if (countAdded > 0) {
-        //     kd8440[0].sort((a, b) => {
-        //         var key1A = a.MATESIZE;
-        //         var key1B = b.MATESIZE;
-        //         var key2A = a.HMCD;
-        //         var key2B = b.HMCD;
-        //         if (key1A > key1B) return -1;
-        //         if (key1A < key1B) return 1;
-        //         if (key2A > key2B) return 1;
-        //         if (key2A < key2B) return -1;
-        //         return 0;
-        //     });    
-        // }
+        if (countAdded > 0) {
+            kd8440[0].sort((a, b) => {
+                var key1A = a.MATESIZE;
+                var key1B = b.MATESIZE;
+                var key2A = a.HMCD;
+                var key2B = b.HMCD;
+                if (key1A > key1B) return -1;
+                if (key1A < key1B) return 1;
+                if (key2A > key2B) return 1;
+                if (key2A < key2B) return -1;
+                return 0;
+            });    
+        }
         
         // １設備分の情報が出来上がり
         mc.push([mccdobj, kd8440[0]]);
@@ -1009,10 +1009,10 @@ exports.finishOrder = async (odrno, mcgcd, mccd, jiqty, oparator) => {
         }
         if (countdownQty <= 0) break;
     }
-    // 手配以上の実績の場合は仕掛り在庫に投入
-    if (countdownQty > 0) {
-        await this.updateKD8460(kd8430[0].HMCD, mcgcd, mccd, countdownQty, oparator);
-    }
+    // 手配以上の実績の場合は仕掛り在庫に投入 (2026年で廃止)
+    // if (countdownQty > 0) {
+    //     await this.updateKD8460(kd8430[0].HMCD, mcgcd, mccd, countdownQty, oparator);
+    // }
     // 結果を返却
     return result;
 };
@@ -1475,8 +1475,8 @@ exports.irepoRegist_2 = async (userid, thisequip, dandori, hmcd, procqty, jiqty,
         const resultRecord = await insertRecordProcess_2(conn, userid, hmcd, mcgcd, mccd, dandori, procqty, jiqty);
         //console.log("実績テーブル登録件数：" + resultRecord[0].affectedRows + "件");
 
-        // ３．仕掛り在庫に加算
-        const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, dandori, "IN");
+        // ３．仕掛り在庫に加算 (2026年で廃止)
+        // const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, dandori, "IN");
 
         // ３．５．共通部品処理（手配と内示をマージして取得）
         // テストケース一覧
@@ -1525,15 +1525,15 @@ exports.irepoRegist_2 = async (userid, thisequip, dandori, hmcd, procqty, jiqty,
             }
         }
 
-        // ５．前工程在庫の引き落とし
-        if (ktseq > 1) {
-            // ５．１．前工程の設備コードを取得
-            const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
-            //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
+        // ５．前工程在庫の引き落とし (2026年で廃止)
+        // if (ktseq > 1) {
+        //     // ５．１．前工程の設備コードを取得
+        //     const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
+        //     //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
 
-            // ５．２．前工程の仕掛り在庫－
-            await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, procqty, dandori, "OUT");
-        }
+        //     // ５．２．前工程の仕掛り在庫－
+        //     await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, procqty, dandori, "OUT");
+        // }
         
         //await conn?.rollback(); // DEBUG時
         await conn.commit();    // すべて成功したらコミット
@@ -1564,8 +1564,8 @@ exports.apiRegist_2 = async (odrno, hmcd, thisequip, jiqty, mode, userid) => {
         const resultRecord = await insertRecordProcess_2(conn, userid, hmcd, mcgcd, mccd, userid, jiqty, jiqty);
         //console.log("実績テーブル登録件数：" + resultRecord[0].affectedRows + "件");
 
-        // ３．仕掛り在庫に加算
-        const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, userid, "IN");
+        // ３．仕掛り在庫に加算 (2026年で廃止)
+        // const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, userid, "IN");
 
         // ３．５．共通部品処理（手配と内示をマージして取得）
         const commonOrders = await selectCommonOrdersODRNO_2(conn, odrno, hmcd, mcgcd, mccd, mode);
@@ -1596,15 +1596,15 @@ exports.apiRegist_2 = async (odrno, hmcd, thisequip, jiqty, mode, userid) => {
             }
         }
 
-        // ５．前工程在庫の引き落とし
-        if (ktseq > 1) {
-            // ５．１．前工程の設備コードを取得
-            const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
-            //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
+        // ５．前工程在庫の引き落とし (2026年で廃止)
+        // if (ktseq > 1) {
+        //     // ５．１．前工程の設備コードを取得
+        //     const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
+        //     //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
 
-            // ５．２．前工程の仕掛り在庫－
-            await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, jiqty, userid, "OUT");
-        }
+        //     // ５．２．前工程の仕掛り在庫－
+        //     await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, jiqty, userid, "OUT");
+        // }
         
         //await conn?.rollback(); // DEBUG時
         await conn.commit();    // すべて成功したらコミット
@@ -1636,8 +1636,8 @@ exports.apiModify_2 = async (odrno, hmcd, thisequip, preqty, modqty, mode, useri
         const resultRecord = await insertRecordProcess_2(conn, userid, hmcd, mcgcd, mccd, userid, jiqty, jiqty);
         //console.log("実績テーブル登録件数：" + resultRecord[0].affectedRows + "件");
 
-        // ３．仕掛り在庫に加算
-        const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, userid, "IN");
+        // ３．仕掛り在庫に加算 (2026年で廃止)
+        // const resultZaiko = await updateKD8460_2(conn, hmcd, mcgcd, mccd, jiqty, userid, "IN");
 
         // ４．手配もしくは内示実績の更新
         let resultOrder;
@@ -1649,15 +1649,15 @@ exports.apiModify_2 = async (odrno, hmcd, thisequip, preqty, modqty, mode, useri
             //if (resultOrder) console.log("手配実績－更新件数：" + resultOrder.length + "件");
         }
 
-        // ５．前工程在庫の引き落とし
-        if (ktseq > 1) {
-            // ５．１．前工程の設備コードを取得
-            const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
-            //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
+        // ５．前工程在庫の引き落とし (2026年で廃止)
+        // if (ktseq > 1) {
+        //     // ５．１．前工程の設備コードを取得
+        //     const prevequip = await getPrevEquipment_2(conn, hmcd, mcgcd, mccd);
+        //     //console.log("前工程" + prevequip.MCGCD + "-" + prevequip.MCCD);
 
-            // ５．２．前工程の仕掛り在庫－
-            await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, jiqty, userid, "OUT");
-        }
+        //     // ５．２．前工程の仕掛り在庫－
+        //     await updateKD8460_2(conn, hmcd, prevequip.MCGCD, prevequip.MCCD, jiqty, userid, "OUT");
+        // }
 
         //await conn?.rollback(); // DEBUG時
         await conn.commit();    // すべて成功したらコミット
@@ -1714,47 +1714,47 @@ const insertRecordProcess_2 = async (conn, userid, hmcd, mcgcd, mccd, dandori, p
     return insert;
 }
 
-// 在庫更新（コネクション継続版）
-const updateKD8460_2 = async (conn, orghmcd, mcgcd, mccd, jiqty, operator, mode) => {
+// 在庫更新（コネクション継続版） (2026年で廃止)
+// const updateKD8460_2 = async (conn, orghmcd, mcgcd, mccd, jiqty, operator, mode) => {
 
-    // 共通部品処理（共通部品マスタに存在する場合は代表品番に対して在庫の入出庫を行う）
-    const shareParts = await conn.query("select HMCD as HMCD from km8435 where MCGCD=? and MCCD=? and hmcds=?", [mcgcd, mccd, orghmcd]);
-    const hmcd = (shareParts[0].length > 0) ? shareParts[0][0].HMCD : orghmcd;
+//     // 共通部品処理（共通部品マスタに存在する場合は代表品番に対して在庫の入出庫を行う）
+//     const shareParts = await conn.query("select HMCD as HMCD from km8435 where MCGCD=? and MCCD=? and hmcds=?", [mcgcd, mccd, orghmcd]);
+//     const hmcd = (shareParts[0].length > 0) ? shareParts[0][0].HMCD : orghmcd;
 
-    // 対象設備の在庫レコードが存在するかチェック
-    const sql = "select count(*) as cnt, sum(ZAIQTY) as ZAIQTY from kd8460 where HMCD=? and MCGCD=? and MCCD=?";
-    const res = await conn.query(sql, [hmcd, mcgcd, mccd]);
-    let insupdate = "";
+//     // 対象設備の在庫レコードが存在するかチェック
+//     const sql = "select count(*) as cnt, sum(ZAIQTY) as ZAIQTY from kd8460 where HMCD=? and MCGCD=? and MCCD=?";
+//     const res = await conn.query(sql, [hmcd, mcgcd, mccd]);
+//     let insupdate = "";
 
-    // 入出庫モードの切替
-    let sqlv = "";
-    if (mode=="OUT") {
-        jiqty *= -1;
-        sqlv = "OUTDT";
-    } else {
-        sqlv = "INDT"
-    }
+//     // 入出庫モードの切替
+//     let sqlv = "";
+//     if (mode=="OUT") {
+//         jiqty *= -1;
+//         sqlv = "OUTDT";
+//     } else {
+//         sqlv = "INDT"
+//     }
 
-    // 対象レコードがなければ追加
-    if (res[0][0].cnt == 0) {
-        const sql = "insert into kd8460 " +
-            "(HMCD, MCGCD, MCCD, ZAIQTY, " +
-            `${sqlv}, MPINSTID, MPUPDTID, MPINSTDT, MPUPDTDT) ` +
-            "values " + 
-            "(?,?,?,?,now(),?,?,now(),now())";
-        insupdate = await conn.execute(sql, 
-            [hmcd, mcgcd, mccd, jiqty, operator, operator]);
+//     // 対象レコードがなければ追加
+//     if (res[0][0].cnt == 0) {
+//         const sql = "insert into kd8460 " +
+//             "(HMCD, MCGCD, MCCD, ZAIQTY, " +
+//             `${sqlv}, MPINSTID, MPUPDTID, MPINSTDT, MPUPDTDT) ` +
+//             "values " + 
+//             "(?,?,?,?,now(),?,?,now(),now())";
+//         insupdate = await conn.execute(sql, 
+//             [hmcd, mcgcd, mccd, jiqty, operator, operator]);
 
-    // あれば更新
-    } else {
-        const newqty = Number(res[0][0].ZAIQTY) + jiqty;
-        const sql = `update kd8460 set ZAIQTY=?, ${sqlv}=now(), MPUPDTID=?, MPUPDTDT=now() ` +
-            "where HMCD=? and MCGCD=? and MCCD=?";
-        insupdate = await conn.execute(sql,
-            [newqty, operator, hmcd, mcgcd, mccd]);
-    }
-    return insupdate;
-};
+//     // あれば更新
+//     } else {
+//         const newqty = Number(res[0][0].ZAIQTY) + jiqty;
+//         const sql = `update kd8460 set ZAIQTY=?, ${sqlv}=now(), MPUPDTID=?, MPUPDTDT=now() ` +
+//             "where HMCD=? and MCGCD=? and MCCD=?";
+//         insupdate = await conn.execute(sql,
+//             [newqty, operator, hmcd, mcgcd, mccd]);
+//     }
+//     return insupdate;
+// };
 
 // 手配実績更新（品目指定）（コネクション継続版）
 const finishOrderHMCD_2 = async (conn, hmcd, mcgcd, mccd, jiqty, repid, dandori) => {

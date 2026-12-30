@@ -8,12 +8,12 @@
     <!-- CSS -->
     <link rel="stylesheet" href="/static/css/style-basic.css">
     <link rel="stylesheet" href="/static/css/style-mppages.css">
-    <link rel="stylesheet" href="/static/css/style-jsQR.css"/>
+    <!-- link rel="stylesheet" href="/static/css/style-jsQR.css"/ -->
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.1/css/all.css" >
     <!-- JavaScript -->
     <script src="/static/javascripts/_myfunctions.js"></script>
-    <script src="/static/javascripts/jsQR.js" defer></script>
-    <script src="/static/javascripts/jsQR-main.js" defer></script>
+    <!-- script src="/static/javascripts/jsQR.js" defer></script -->
+    <!-- script src="/static/javascripts/jsQR-main.js" defer></script -->
 </head>
 
 <!--body>
@@ -420,10 +420,12 @@ QRコード読取
                         // ３．２ 仕掛在庫訂正ポップアップイベントリスナー設定
                         let waitqty = Number(tblobj.rows[i].cells[endcol - 3].innerText.replace(",",""));
                         if (waitqty == 0) {
-                            tblobj.rows[i].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${i})" class="td-zai-a"></a>`;
+                            tblobj.rows[i].cells[endcol - 3].innerHTML = 
+                                `<a href="javascript:zaiqtyPopup(${tblno},${i})" class="td-zai-a">&nbsp;</a>`;
                             tblobj.rows[i].cells[endcol - 3].style.cursor = "pointer";
                         } else {
-                            tblobj.rows[i].cells[endcol - 3].innerHTML = `<a href="javascript:zaiqtyPopup(${tblno},${i})" class="td-zai-a">` + waitqty + "</a>" ;
+                            tblobj.rows[i].cells[endcol - 3].innerHTML = 
+                            `<a href="javascript:zaiqtyPopup(${tblno},${i})" class="td-zai-a">` + waitqty.toLocaleString('ja-JP') + "</a>" ;
                             tblobj.rows[i].cells[endcol - 3].style.cursor = "pointer";
                         }
                         // ４．鋼材使用長さの集計結果を反映
