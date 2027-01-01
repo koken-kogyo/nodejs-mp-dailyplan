@@ -85,10 +85,13 @@ app.get("/mp/order/:mcgcd", async (req, res, next) => {
     const kd8450 = await mysqlHandler.getKD8450Orders(mcgcd, mccds, ymds);
     const notify = await mysqlHandler.getKD8520comment(mcgcd);
 
+    // EM手配ステータス上書き
+    await oracleODBCHandler.setD410Status(kd8450, ymds);
+
         // タナコンサーバー接続確認
         const socket = new net.Socket();
         socket.setTimeout(3000); // タイムアウト時間を設定（ミリ秒）
-        socket.connect(oracleODBCHandler.PORT, oracleODBCHandler.HOST, async () => {
+        socket.connect(oracleODBCHandler.PORT, oracleODBCHandler.TANAHOST, async () => {
             socket.end(); // 接続を閉じる
 
             // タナコン在庫情報取得
@@ -105,14 +108,14 @@ app.get("/mp/order/:mcgcd", async (req, res, next) => {
 
         });
         socket.on('error', (e) => {
-            const err = {"message" : "タナコンサーバーへの接続失敗: " + e.message};
             // 手配一覧の表示
+            const err = {"message" : "タナコンサーバーへの接続失敗: " + e.message};
             res.render("order-information.ejs", {req, ymds, mcgcd, mccds, kd8450, notify, err});
         });
         socket.on('timeout', () => {
-            const err = {"message" : "タナコンサーバー接続タイムアウト"};
             socket.destroy(); // タイムアウト時にソケットを破棄
             // 手配一覧の表示
+            const err = {"message" : "タナコンサーバー接続タイムアウト"};
             res.render("order-information.ejs", {req, ymds, mcgcd, mccds, kd8450, notify, err});
         });
 
@@ -763,6 +766,16 @@ app.get("/mp/end/:odrno/:jiqty", async function (req, res, next) {
     }
 });
 
+// コード表マスタの品目手順を取得
+app.get("/mysqlsv/getKTList/:hmcd", async (req, res) => {
+    try {
+        const ktList = await mysqlHandler.getKTList(req.params.hmcd);
+        res.json(ktList);
+    } catch {
+        res.status(500).json({error: "コード表マスタ取得エラー"});
+    }
+});
+
 /* MySQL関連ここまで */
 
 
@@ -833,6 +846,48 @@ app.get("/ireposv/getViewReport/:defid", async (req, res, next) => {
 
 /* IREPOSV関連ここまで */
 
+
+/* ORACLE API関連ここから */
+
+// 品目マスタ、親品目手順マスタ情報取得
+app.get("/oraclesv/getHMInfo/:hmcd", async (req, res) => {
+    try {
+        const hmcd = req.params.hmcd;
+
+        // 品目マスタ情報と親品目手順マスタの一覧を取得し、関数内にてJSONに変換
+        const hmcdData = await oracleODBCHandler.getHMInfo(hmcd);
+
+        // JSONを返す
+        res.json(hmcdData);
+
+    } catch (error) {
+        console.error("品目情報取得エラー:", error);
+        res.status(500).json({
+            error: "品目情報データ取得エラー"
+        });
+    }
+});
+
+// 確定内示情報取得
+app.get("/oraclesv/getOrderInfo/:kohmcd", async (req, res) => {
+    try {
+        const kohmcd = req.params.kohmcd;
+
+        // 確定内示受注情報を未加工で取得し、サブ関数内にてPivot変換
+        const orderData = await oracleODBCHandler.getOrderData(kohmcd);
+
+        // JSONを返す
+        res.json(orderData);
+
+    } catch (error) {
+        console.error("受注情報取得エラー:", error);
+        res.status(500).json({
+            error: "受注情報データ取得エラー"
+        });
+    }
+});
+
+/* ORACLE API関連ここまで */
 
 
 // Send Mail Test

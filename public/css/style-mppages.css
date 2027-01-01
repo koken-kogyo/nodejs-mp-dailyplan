@@ -525,6 +525,25 @@ a {
     color: rgba(55, 55, 55, 0.8);
     background-color: rgba(255, 105, 180, 0.3);
 }
+/* EM着手 */
+#details .s5 {
+    border-radius: 3px;
+    color: rgba(55, 55, 55, 0.8);
+    background: linear-gradient(to right, rgb(55, 55, 55, 0.5) var(--remain-per), rgb(255, 105, 180, 0.3) 5%);
+    border-right: none;
+}
+/* EM完了 */
+#details .s6 {
+    border-radius: 3px;
+    color: rgba(55, 55, 55, 0.8);
+    background-color: rgba(55, 55, 55, 0.5);
+}
+/* EM中止 */
+#details .s7 {
+    border-radius: 3px;
+    color: rgba(55, 55, 55, 0.2);
+    background-color: rgba(55, 55, 55, 0.5);
+}
 /* 手配取消 */
 #details .s9 {
     color: rgba(55, 55, 55, 0.6);

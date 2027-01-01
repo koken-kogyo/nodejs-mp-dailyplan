@@ -171,11 +171,11 @@ QRコード読取
                                 <span title="<%= d.TOOLTIP %>">
                             <% }; %>
                             <% if (osType == "windows") { %>
-                                <a href="javascript:apemCustomURL(0, '<%= d.HMCD %>')" class="td-apem-a<% if (d.HMCD.length > 16) { %> fontSize1p15em<% }%>">
+                                <a href="javascript:openSelect('<%= d.HMCD %>')" class="td-apem-a<% if (d.HMCD.length > 16) { %> fontSize1p15em<% }%>">
                                     <%= d.HMCD %>
                                 </a>
                             <% } else { %>
-                                <a href="javascript:apemCustomURL(1, '<%= d.HMCD %>')" class="td-apem-a<% if (d.HMCD.length > 16) { %> fontSize1p15em<% }%>">
+                                <a href="javascript:openSelect('<%= d.HMCD %>')" class="td-apem-a<% if (d.HMCD.length > 16) { %> fontSize1p15em<% }%>">
                                     <%= d.HMCD %>
                                 </a>
                             <% }; %>
@@ -188,33 +188,33 @@ QRコード読取
                         <td class="tdrow"><%= d.LENGTH %></td>
                         <!-- 遅れ -->
                         <% if (Number(d.DA)!=Number(d.DAZ) && Number(d.DAZ)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.DAZ)/Number(d.DA)*100) %>%;"><%= d.DA %></td>
+                            <td class="tdrow td-qty s<%= d.STSA %>" style="--remain-per: <%= Math.round(Number(d.DAZ)/Number(d.DA)*100) %>%;"><%= d.DA %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STSA %>"><%= d.DA %></td>
                         <% } %>
                         <!-- W -->
                         <% if (Number(d.D0)!=Number(d.D0Z) && Number(d.D0Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D0Z)/Number(d.D0)*100) %>%;"><%= d.D0 %></td>
+                            <td class="tdrow td-qty s<%= d.STS0 %>" style="--remain-per: <%= Math.round(Number(d.D0Z)/Number(d.D0)*100) %>%;"><%= d.D0 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS0 %>"><%= d.D0 %></td>
                         <% } %>
                         <% if (Number(d.D1)!=Number(d.D1Z) && Number(d.D1Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D1Z)/Number(d.D1)*100) %>%;"><%= d.D1 %></td>
+                            <td class="tdrow td-qty s<%= d.STS1 %>" style="--remain-per: <%= Math.round(Number(d.D1Z)/Number(d.D1)*100) %>%;"><%= d.D1 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS1 %>"><%= d.D1 %></td>
                         <% } %>
                         <% if (Number(d.D2)!=Number(d.D2Z) && Number(d.D2Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D2Z)/Number(d.D2)*100) %>%;"><%= d.D2 %></td>
+                            <td class="tdrow td-qty s<%= d.STS2 %>" style="--remain-per: <%= Math.round(Number(d.D2Z)/Number(d.D2)*100) %>%;"><%= d.D2 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS2 %>"><%= d.D2 %></td>
                         <% } %>
                         <% if (Number(d.D3)!=Number(d.D3Z) && Number(d.D3Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D3Z)/Number(d.D3)*100) %>%;"><%= d.D3 %></td>
+                            <td class="tdrow td-qty s<%= d.STS3 %>" style="--remain-per: <%= Math.round(Number(d.D3Z)/Number(d.D3)*100) %>%;"><%= d.D3 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS3 %>"><%= d.D3 %></td>
                         <% } %>
                         <% if (Number(d.D4)!=Number(d.D4Z) && Number(d.D4Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D4Z)/Number(d.D4)*100) %>%;"><%= d.D4 %></td>
+                            <td class="tdrow td-qty s<%= d.STS4 %>" style="--remain-per: <%= Math.round(Number(d.D4Z)/Number(d.D4)*100) %>%;"><%= d.D4 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS4 %>"><%= d.D4 %></td>
                         <% } %>
@@ -222,27 +222,27 @@ QRコード読取
                         <td class="tdrow"><%= (ct1 == 0) ? "" : (Math.round((ct1 / 3600) * 10) / 10).toFixed(1); %></td>
                         <!-- 1W -->
                         <% if (Number(d.D5)!=Number(d.D5Z) && Number(d.D5Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D5Z)/Number(d.D5)*100) %>%;"><%= d.D5 %></td>
+                            <td class="tdrow td-qty s<%= d.STS5 %>" style="--remain-per: <%= Math.round(Number(d.D5Z)/Number(d.D5)*100) %>%;"><%= d.D5 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS5 %>"><%= d.D5 %></td>
                         <% } %>
                         <% if (Number(d.D6)!=Number(d.D6Z) && Number(d.D6Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D6Z)/Number(d.D6)*100) %>%;"><%= d.D6 %></td>
+                            <td class="tdrow td-qty s<%= d.STS6 %>" style="--remain-per: <%= Math.round(Number(d.D6Z)/Number(d.D6)*100) %>%;"><%= d.D6 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS6 %>"><%= d.D6 %></td>
                         <% } %>
                         <% if (Number(d.D7)!=Number(d.D7Z) && Number(d.D7Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D7Z)/Number(d.D7)*100) %>%;"><%= d.D7 %></td>
+                            <td class="tdrow td-qty s<%= d.STS7 %>" style="--remain-per: <%= Math.round(Number(d.D7Z)/Number(d.D7)*100) %>%;"><%= d.D7 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS7 %>"><%= d.D7 %></td>
                         <% } %>
                         <% if (Number(d.D8)!=Number(d.D8Z) && Number(d.D8Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D8Z)/Number(d.D8)*100) %>%;"><%= d.D8 %></td>
+                            <td class="tdrow td-qty s<%= d.STS8 %>" style="--remain-per: <%= Math.round(Number(d.D8Z)/Number(d.D8)*100) %>%;"><%= d.D8 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS8 %>"><%= d.D8 %></td>
                         <% } %>
                         <% if (Number(d.D9)!=Number(d.D9Z) && Number(d.D9Z)>0) { %>
-                            <td class="tdrow td-qty s3" style="--remain-per: <%= Math.round(Number(d.D9Z)/Number(d.D9)*100) %>%;"><%= d.D9 %></td>
+                            <td class="tdrow td-qty s<%= d.STS9 %>" style="--remain-per: <%= Math.round(Number(d.D9Z)/Number(d.D9)*100) %>%;"><%= d.D9 %></td>
                         <% } else { %>
                             <td class="tdrow td-qty s<%= d.STS9 %>"><%= d.D9 %></td>
                         <% } %>
@@ -342,6 +342,10 @@ QRコード読取
     <div id="gotop"><a href="#">ページの先頭に戻る</div>
     <%- include("_footer.ejs", req) %>
     
+    <!-- 機能選択画面 Popup Window -->
+    <%- include("_popup-select.ejs") %>
+    <%- include("_popup-order.ejs") %>
+
     <!-- 仕掛り在庫訂正 Popup Window -->
     <%- include("_popup-zaiko.ejs") %>
     <script src="/static/javascripts/_popup-zaiko.js"></script>
@@ -604,21 +608,6 @@ QRコード読取
         function checkMateChange(tblno) {
             const checkDisp = document.getElementById(`chkmate${tblno}`)
             checkedChange(tblno, checkDisp.checked, [3,21], [1,19]);
-        }
-
-        // カスタムURLスキームによるシステム連携（apem図面サーバーへのリンク）(0:Windows, 1:iPad)
-        function apemCustomURL(mode, hmcd) {
-            const apemurl = "http://apemsv/PEMasterEM/docspace/sdk/";
-            const modetext = (mode == 0) ? "contentView.do" : "download.do";
-            const apemparam1 = 
-                "?enc=UTF-8&service=cn%3Ddrep_service%40APEMSV%2Cou%3Dcomponents%2Cdc%3DAPEMEM" + 
-                `&workspace=${encodeURI("図面検索")}&condition=${encodeURI("全図面検索")}&item=0%3Aoperator%3AexactlyMatch`;
-            const apemparam2 = 
-                `&item=0%3Avalue%3A${hmcd}&item=7%3Aoperator%3Aboolean&item=7%3Avalue%3Atrue`;
-            // クリップボードに品番をコピー
-            navigator.clipboard.writeText(hmcd);
-            // 図面表示またはダウンロード
-            window.open(`${apemurl}${modetext}${apemparam1}${apemparam2}`, "_blank");
         }
 
         // 通知メッセージを確認済に更新するAPIを呼び出す

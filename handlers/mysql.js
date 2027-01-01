@@ -2282,3 +2282,16 @@ const selectCommonOrdersODRNO_2 = async (conn, odrno, hmcd, mcgcd, mccd, mode) =
 
 // https://pc090n:53030/ireporegist2/MC/21343/V1311-62551-2:17:20:
 // https://pc090n:53030/ireporegist2/MC/21343/4033281:20:17:        MC-MC -> MC-3F (MC2工程)
+
+
+// 工程順序取得
+const getKTList = async (hmcd) => {
+    const sql = 
+        "select KTKEY from km8430 where HMCD=?";
+    const data = await getDatabase(sql, [hmcd]);
+    const kykey = "G-G:D-Ds:EX-MT2:TN-4:MD-MDs:EX-MT2:";
+    const processData = data[0].KTKEY.split(":").filter(Boolean);
+
+    return processData;
+}
+exports.getKTList = getKTList;

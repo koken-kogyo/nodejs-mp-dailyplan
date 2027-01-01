@@ -48,7 +48,7 @@ let flgSubmit = false;
 async function jissekiPopup(tblno, row, col, mode) {
     // 呼び出し元の基本情報取得
     //alert(tblno + " - " + row + ":" +col)
-    let tblobj = document.getElementById(`tbl${tblno}`);
+    const tblobj = document.getElementById(`tbl${tblno}`);
     if (tblobj.rows[row].cells[4].innerText != "") {
         alert("遅れがある場合は実績入力出来ません．");
         return;
@@ -66,6 +66,7 @@ async function jissekiPopup(tblno, row, col, mode) {
     } else {
         fetchv = "getPlnno";
     }
+    // 二重実行回避
     if (flgSubmit) return;
     flgSubmit = true;
     // 品番,設備,手配日付から、注文番号[ODRNO],手配状態[ODRSTS],実績数[JIQTY],未来の実績数[FUTUREQTY],過去の実績残数[ZANQTY]を取得するAPI
@@ -80,9 +81,23 @@ async function jissekiPopup(tblno, row, col, mode) {
         // ポップアップウィンドウに値をセット
         let odrno = data[0].ODRNO;
         let odrsts = data[0].ODRSTS;
+        // EMステータスで上書き
+        const tdobj = tblobj.rows[row].cells[col];
+        if (tdobj.classList.contains('s5')) odrsts = "5";
+        if (tdobj.classList.contains('s6')) odrsts = "6";
+        if (tdobj.classList.contains('s7')) odrsts = "7";
+
         document.getElementById("jpopHMCD").innerText = hmcd;
         document.getElementById("jpopODRNO").innerText = odrno;
-        document.getElementById("jpopODRSTS").innerText = (odrsts=="1") ? "追加分" : (odrsts=="2") ? "着手前" : (odrsts=="3") ? "着手中" : (odrsts=="4") ? "完了" : (odrsts=="9") ? "取消" : "不明";
+        document.getElementById("jpopODRSTS").innerText = 
+            (odrsts=="1") ? "追加分" : 
+            (odrsts=="2") ? "着手前" : 
+            (odrsts=="3") ? "着手中" : 
+            (odrsts=="4") ? "完了" : 
+            (odrsts=="5") ? "EM着手中" : 
+            (odrsts=="6") ? "EM完了" : 
+            (odrsts=="7") ? "EM中止" : 
+            (odrsts=="9") ? "取消" : "不明";
         document.getElementById("jpopEDDT").innerText = eddt;
         document.getElementById("jpopODRQTY").innerText = odrqty;
         document.getElementById("jpopJIQTY").innerText = data[0].JIQTY;

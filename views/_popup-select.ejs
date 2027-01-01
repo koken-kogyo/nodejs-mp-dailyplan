@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>選択画面</title>
+
+<style>
+    /* 背景 */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ポップアップ本体 */
+    .modal-box {
+        background: white;
+        width: 500px;
+        max-width: 90%;
+        padding: 24px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        font-family: sans-serif;
+    }
+
+    .modal-box h2 {
+        margin-top: 0;
+        text-align: center;
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 12px;
+    }
+
+    .info-title {
+        font-weight: bold;
+        margin-top: 16px;
+        color: #1565c0;
+    }
+
+    .info-value {
+        margin: 6px 0 12px 16px;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .modal-buttons button {
+        flex: 1;
+        padding: 12px;
+        font-size: 15px;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+        background: #1976d2;
+        color: white;
+    }
+
+    .modal-buttons button:hover {
+        background: #125aa0;
+    }
+
+    .modal-buttons .close {
+        background: #777;
+    }
+    /* ポップアップ幅 */
+    .modal-box {
+        width: 750px;
+        max-width: 95vw;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    /* 品目情報 */
+    .item-info {
+        padding: 10px;
+        background: #f5f7fa;
+        border: 1px solid #ddd;
+        line-height: 1.8;
+    }
+
+    /* 手順情報全体 */
+    .procedure-area {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    /* 左右の列 */
+    .procedure-column {
+        border: 1px solid #bbb;
+        min-width: 0;
+    }
+
+    /* 見出し */
+    .procedure-title {
+        background: #e5e5e5;
+        padding: 8px;
+        font-weight: bold;
+        text-align: center;
+        border-bottom: 1px solid #bbb;
+    }
+
+    /* 手順の1行 */
+    .procedure-row {
+        padding: 7px 10px;
+        border-bottom: 1px solid #ddd;
+        min-height: 34px;
+        font-size: 14px;
+    }
+
+    /* 最終行 */
+    .procedure-row:last-child {
+        border-bottom: none;
+    }
+
+    /* 偶数行の色 */
+    .procedure-row:nth-child(even) {
+        background: #f7f7f7;
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 600px) {
+        .procedure-area {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* EM手順マスタの見出し */
+    .em-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    /* 品番選択プルダウン */
+    #emHmcdSelect {
+        width: 180px;
+        max-width: 60%;
+        padding: 5px;
+        font-size: 13px;
+        border: 1px solid #999;
+        border-radius: 4px;
+        background: white;
+        cursor: pointer;
+    }
+
+</style>
+</head>
+
+<body>
+<div id="selectModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>品目情報</h2>
+        <!-- 品目情報 -->
+        <div class="item-info">
+            <div>品番：<span id="hmcd"></span></div>
+            <div>品名：<span id="hmnm"></span></div>
+            <div>
+                代表得意先：
+                <span id="customer"></span>
+            </div>
+        </div>
+        <!-- 手順情報 -->
+        <div class="procedure-area">
+
+            <!-- 左：工程内手順 -->
+            <div class="procedure-column">
+                <div class="procedure-title">工程内手順</div>
+                <div id="processList"></div>
+            </div>
+
+            <!-- 右：EM手順マスタ -->
+            <div class="procedure-column">
+                <div class="procedure-title em-title">
+                    <span>EM手順マスタ</span>
+                    <select id="emHmcdSelect"
+                            onchange="changeEMProcess()">
+                    </select>
+                </div>
+                <div id="emProcessList"></div>
+            </div>
+        </div>
+        <!-- 選択ボタン -->
+        <div class="modal-buttons">
+            <button onclick="selectAction('drawing')">図面検索</button>
+            <button onclick="selectAction('downloca')">図面ダウンロード</button>
+            <button onclick="selectAction('order')">受注情報</button>
+            <button class="close" onclick="closeSelect()">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 背景そのものをクリックした時だけ閉じる
+    document.addEventListener("DOMContentLoaded", () => {
+        const spopwin = document.getElementById("selectModal");
+        spopwin.addEventListener("click", (e) => {
+            if (e.target === e.currentTarget) {
+                spopwin.style.display = "none";
+            }
+        });
+    });
+
+    // 初期画面表示
+    let currentEMMasters = [];
+    async function openSelect(hmcd) {
+        try {
+            // APIにて必要なデータを取得
+            const [oraResponse, mysqlResponse] = await Promise.all([
+                fetch(`/oraclesv/getHMInfo/${hmcd}`),
+                fetch(`/mysqlsv/getKTList/${hmcd}`)
+            ]);
+            // HTTPエラーチェック
+            if (!oraResponse.ok || !mysqlResponse.ok) {
+                throw new Error("データ取得エラー");
+            }
+            // JSON取得
+            const [oradata, mysqldata] = await Promise.all([
+                oraResponse.json(),
+                mysqlResponse.json()
+            ]);
+
+            // 品目基本情報セット (Oracle)
+            document.getElementById("hmcd").textContent = oradata.HMCD ?? "";
+            document.getElementById("hmnm").textContent = oradata.HMNM ?? "";
+            document.getElementById("customer").textContent = `${oradata.TKCD ?? ""} ${oradata.TKRNM ?? ""}`;
+
+            // 工程内手順セット (MySQL)
+            const processList = document.getElementById("processList");
+            processList.replaceChildren();
+            (mysqldata ?? []).forEach(value => {
+                const div = document.createElement("div");
+                div.className = "procedure-row";
+                div.textContent = value;
+                processList.appendChild(div);
+            });
+
+            // EM手順マスタを保持
+            currentEMMasters = oradata.EMMASTERS ?? [];
+
+            // EM親品番プルダウン生成 (Oracle)
+            const select = document.getElementById("emHmcdSelect");
+            select.replaceChildren();
+            currentEMMasters.forEach((item, index) => {
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = item.HMCD;
+                select.appendChild(option);
+            });
+
+            // 初期表示は先頭の品番
+            if (currentEMMasters.length > 0) {
+                select.selectedIndex = 0;
+                changeEMProcess();
+                select.disabled = currentEMMasters.length <= 1; // 1件の場合 disabled
+            } else {
+                document.getElementById("emProcessList").replaceChildren();
+            }
+
+            // ポップアップ画面表示
+            document.getElementById("selectModal").style.display = "flex";
+
+        } catch (error) {
+            console.error("選択画面データ取得エラー:", error);
+            alert("データ取得に失敗しました。");
+        }
+    }
+
+    // EM親品番変更
+    function changeEMProcess() {
+        const select = document.getElementById("emHmcdSelect");
+        const index = Number(select.value);
+        const emProcessList = document.getElementById("emProcessList");
+        emProcessList.replaceChildren();
+        const item = currentEMMasters[index];
+        if (!item) return;
+        item.EMPROCESS.forEach(value => {
+            const div = document.createElement("div");
+            div.className = "procedure-row";
+            div.textContent = value;
+            emProcessList.appendChild(div);
+        });
+    }
+
+/* データ構造をここに残す
+const selectData = {
+    HMCD: "129xxx-59xxx",
+    HMNM: "ｼﾞｮｲﾝﾄ(ﾎｰｽ xxxxxx/重要",
+    TKCD: "C2xxx",
+    TKRNM: "ﾔxxxびわ",
+    // 工程内手順マスタ
+    PROCESS: [
+        "G-G:",
+        "D-DS:",
+        "EX-MT2:",
+        "TN-4:",
+        "MD-MDS:",
+        "EX-MT2:"
+    ],
+    // EM手順マスタ（品番別）
+    EMMASTERS: [
+        {
+            HMCD: "品番A",
+            EMPROCESS: [
+                "[仮付] 1F圧入",
+                "[ﾌﾞﾚｰｼﾞﾝｸﾞ] ｲﾁ炉-洩有",
+                "[炉洩] 炉洩(1階)",
+                "[輸送：鍍金] ㈱昭和鍍金",
+                "[昭和鍍金] ㈱昭和鍍金",
+                "[輸送：洗浄] F5酸洗",
+                "[物流] F6(物流)"
+            ]
+        },
+        {
+            HMCD: "品番B",
+            EMPROCESS: [
+                "[切削] NC旋盤",
+                "[洗浄] 超音波洗浄",
+                "[検査] 外観検査"
+            ]
+        },
+        {
+            HMCD: "品番C",
+            EMPROCESS: [
+                "[加工] マシニング",
+                "[検査] 寸法測定"
+            ]
+        }
+    ]
+};
+*/
+    // ボタンアクション
+    function selectAction(action) {
+        closeSelect();
+        const hmcd = document.getElementById("hmcd").textContent;
+        switch (action) {
+            case "drawing":
+                apemCustomURL(0, hmcd)
+                break;
+
+            case "download":
+                apemCustomURL(1, hmcd)
+                break;
+
+            case "order":
+                openOrder(hmcd);
+                break;
+        }
+    }
+
+    // カスタムURLスキームによるシステム連携（apem図面サーバーへのリンク）(0:Windows, 1:iPad)
+    function apemCustomURL(mode, hmcd) {
+        const apemurl = "http://apemsv/PEMasterEM/docspace/sdk/";
+        const modetext = (mode == 0) ? "contentView.do" : "download.do";
+        const apemparam1 = 
+            "?enc=UTF-8&service=cn%3Ddrep_service%40APEMSV%2Cou%3Dcomponents%2Cdc%3DAPEMEM" + 
+            `&workspace=${encodeURI("図面検索")}&condition=${encodeURI("全図面検索")}&item=0%3Aoperator%3AexactlyMatch`;
+        const apemparam2 = 
+            `&item=0%3Avalue%3A${hmcd}&item=7%3Aoperator%3Aboolean&item=7%3Avalue%3Atrue`;
+        // クリップボードに品番をコピー
+        navigator.clipboard.writeText(hmcd);
+        // 図面表示またはダウンロード
+        window.open(`${apemurl}${modetext}${apemparam1}${apemparam2}`, "_blank");
+    }
+
+    // ポップアップを閉じる
+    function closeSelect() {
+        document.getElementById("selectModal").style.display = "none";
+    }
+
+    // ESCキーで閉じる
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSelect();
+    });
+
+</script>
+
+</body>
+</html>
